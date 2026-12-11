@@ -14,6 +14,7 @@ html, body {
   padding: 0;
   width: 100%;
   min-height: 100%;
+  touch-action: manipulation;
 }
 #app-online-shop {
   width: 100%;
@@ -3366,17 +3367,17 @@ html, body {
 
         <div class="deck-grid">
           <!-- Left Side: A, E, D (Top to Bottom) -->
-          <button class="cat-btn btn-A" onclick="window.__bafsExpress.handleAnswer('A')">
+          <button type="button" class="cat-btn btn-A" data-cat="A">
             <span class="cat-zh">資產</span>
             <span class="cat-en">Assets</span>
           </button>
 
-          <button class="cat-btn btn-E" onclick="window.__bafsExpress.handleAnswer('E')">
+          <button type="button" class="cat-btn btn-E" data-cat="E">
             <span class="cat-zh">費用</span>
             <span class="cat-en">Expenses</span>
           </button>
 
-          <button class="cat-btn btn-D" onclick="window.__bafsExpress.handleAnswer('D')">
+          <button type="button" class="cat-btn btn-D" data-cat="D">
             <span class="cat-zh">提用</span>
             <span class="cat-en">Drawings</span>
           </button>
@@ -3389,17 +3390,17 @@ html, body {
           </div>
 
           <!-- Right Side: C, R, L (Top to Bottom) -->
-          <button class="cat-btn btn-C" onclick="window.__bafsExpress.handleAnswer('C')">
+          <button type="button" class="cat-btn btn-C" data-cat="C">
             <span class="cat-zh">資本</span>
             <span class="cat-en">Capital</span>
           </button>
 
-          <button class="cat-btn btn-R" onclick="window.__bafsExpress.handleAnswer('R')">
+          <button type="button" class="cat-btn btn-R" data-cat="R">
             <span class="cat-zh">收益</span>
             <span class="cat-en">Revenues</span>
           </button>
 
-          <button class="cat-btn btn-L" onclick="window.__bafsExpress.handleAnswer('L')">
+          <button type="button" class="cat-btn btn-L" data-cat="L">
             <span class="cat-zh">負債</span>
             <span class="cat-en">Liabilities</span>
           </button>
@@ -9368,6 +9369,49 @@ window.__onlineShop = {
       e.preventDefault();
     });
 
+    // Zero-latency touch/pointer binding for fast double-tap & anti-zoom during BAFS Express gameplay
+    (function bindFastGameControls() {
+      const catButtons = bafsQueryAll('.cat-btn[data-cat]');
+      catButtons.forEach(btn => {
+        const cat = btn.getAttribute('data-cat');
+        let lastTouchTime = 0;
+
+        btn.addEventListener('touchstart', function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          lastTouchTime = Date.now();
+          e.preventDefault();
+          handleAnswer(cat);
+        }, { passive: false });
+
+        btn.addEventListener('pointerdown', function(e) {
+          if (e.pointerType === 'touch') return;
+          if (Date.now() - lastTouchTime < 400) return;
+          if (e.button !== undefined && e.button !== 0) return;
+          e.preventDefault();
+          handleAnswer(cat);
+        });
+
+        btn.addEventListener('dblclick', function(e) {
+          e.preventDefault();
+        });
+      });
+
+      // Prevent iOS Safari double-tap zoom anywhere inside BAFS Express without adding tap delay
+      let lastBafsTouchEnd = 0;
+      rootEl.addEventListener('touchend', function(e) {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        const now = Date.now();
+        if (now - lastBafsTouchEnd <= 350) {
+          e.preventDefault();
+        }
+        lastBafsTouchEnd = now;
+      }, { passive: false });
+
+      rootEl.addEventListener('dblclick', function(e) {
+        e.preventDefault();
+      });
+    })();
+
     // Start original BGM on first interaction on Home screen (browser autoplay policy)
     document.addEventListener('pointerdown', function unlockInitialMenuBgm() {
       initAudio();
@@ -9447,34 +9491,30 @@ window.__onlineShop = {
       }
     }
 
-    // Reliable double-tap / double-click detector (prevents iOS Safari & mobile browser double-tap zoom)
+    // Zero-delay double-tap / double-click detector (prevents iOS Safari & mobile browser double-tap zoom)
     function bindDoubleTap(el, callback) {
       if (!el) return;
       let lastTapTime = 0;
-      let touchHandled = false;
+      let lastTouchStart = 0;
 
-      el.addEventListener('touchend', function(e) {
-        if (e.touches && e.touches.length > 0) return;
-        touchHandled = true;
+      el.addEventListener('touchstart', function(e) {
+        if (e.touches && e.touches.length > 1) return;
+        lastTouchStart = Date.now();
         e.preventDefault();
-        const now = Date.now();
-        if (now - lastTapTime > 0 && now - lastTapTime <= 400) {
+        if (lastTouchStart - lastTapTime > 0 && lastTouchStart - lastTapTime <= 450) {
           lastTapTime = 0;
           callback();
         } else {
-          lastTapTime = now;
+          lastTapTime = lastTouchStart;
         }
       }, { passive: false });
 
-      el.addEventListener('pointerup', function(e) {
-        if (touchHandled) {
-          touchHandled = false;
-          return;
-        }
+      el.addEventListener('pointerdown', function(e) {
         if (e.pointerType === 'touch') return;
-        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        if (Date.now() - lastTouchStart < 450) return;
+        if (e.button !== undefined && e.button !== 0) return;
         const now = Date.now();
-        if (now - lastTapTime > 0 && now - lastTapTime <= 400) {
+        if (now - lastTapTime > 0 && now - lastTapTime <= 450) {
           lastTapTime = 0;
           e.preventDefault();
           callback();
