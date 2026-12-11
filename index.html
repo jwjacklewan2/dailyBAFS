@@ -3486,6 +3486,26 @@ html, body {
         <button class="btn-result btn-home" onclick="window.__bafsExpress.goHome()">🏠 回到主頁</button>
       </div>
     </section>
+
+    <!-- ================= SCREEN 5: FIRED (0 SCORE EASTER EGG) ================= -->
+    <section id="screen-fired" class="screen" style="justify-content: center; align-items: center; text-align: center; gap: 22px; background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); color: #ffffff;">
+      <div style="font-size: 72px; line-height: 1; filter: drop-shadow(0 8px 16px rgba(239, 68, 68, 0.4));">📦💥</div>
+      <div style="background: rgba(239, 68, 68, 0.16); border: 2px solid #ef4444; border-radius: 24px; padding: 26px 22px; width: 100%; box-shadow: 0 14px 30px rgba(0,0,0,0.35);">
+        <div style="font-size: 13px; font-weight: 900; color: #fca5a5; letter-spacing: 2px; margin-bottom: 8px;">0 分彩蛋・解僱通知書</div>
+        <div style="font-family: 'Fredoka', 'Noto Sans TC', sans-serif; font-size: 38px; font-weight: 900; color: #f87171; letter-spacing: 0.5px; text-shadow: 0 4px 12px rgba(239, 68, 68, 0.45);">
+          You're fired!
+        </div>
+        <div style="font-size: 14px; font-weight: 700; color: #cbd5e1; margin-top: 10px; line-height: 1.5;">
+          一件包裹都無送到貨車上，物流站正式將你辭退！
+        </div>
+      </div>
+
+      <div class="result-actions" style="width: 100%; margin-top: 6px;">
+        <button class="btn-result btn-retry" onclick="window.__bafsExpress.startGame()">🔄 再次挑戰</button>
+        <button class="btn-result btn-home" onclick="window.__bafsExpress.goHome()">🏠 回到主頁</button>
+      </div>
+    </section>
+
   </div>
 
   
@@ -9196,6 +9216,19 @@ window.__onlineShop = {
       cancelAnimationFrame(gameState.ringAnimId);
       stopBgm();
 
+      // 0-score Easter Egg: skip name input & scoreboard, go straight to "You're fired!"
+      if (gameState.score === 0) {
+        playTone(311.13, 'sawtooth', 0.22, 0.16, 0);
+        playTone(233.08, 'sawtooth', 0.35, 0.16, 0.18);
+        setTimeout(() => {
+          if (!gameState.running && soundEnabled) {
+            startMenuBgm();
+          }
+        }, 650);
+        showScreen('screen-fired');
+        return;
+      }
+
       // Victory fanfare
       playTone(523.25, 'triangle', 0.14, 0.16, 0);
       playTone(659.25, 'triangle', 0.14, 0.16, 0.1);
@@ -9271,14 +9304,16 @@ window.__onlineShop = {
       localStorage.setItem(STORAGE_KEY_SCORES, JSON.stringify(records.slice(0, 50)));
 
       let rankTitle = "見習物流學徒 📦";
-      if (gameState.score >= 6000 && accuracy >= 90) {
+      if (gameState.score >= 35000 && accuracy >= 90) {
         rankTitle = "殿堂級會計物流總監 👑";
-      } else if (gameState.score >= 3800) {
+      } else if (gameState.score >= 25000) {
         rankTitle = "王牌極速分流師 🏆";
-      } else if (gameState.score >= 2200) {
+      } else if (gameState.score >= 15000) {
         rankTitle = "熟練貨運調度員 🚚";
-      } else if (gameState.score >= 1000) {
+      } else if (gameState.score >= 5000) {
         rankTitle = "新晉倉庫理貨員 📋";
+      } else if (gameState.score >= 1) {
+        rankTitle = "見習物流學徒 📦";
       }
 
       bafsGetById('res-lv-badge').textContent = `LEVEL ${selectedLevel}`;
