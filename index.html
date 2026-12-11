@@ -1157,16 +1157,9 @@ html, body {
       user-select: none;
     }
 
-    #app-bafs-express, #app-bafs-express {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: linear-gradient(160deg, #bae6fd 0%, #e0f2fe 45%, #d1fae5 100%);
+    #app-bafs-express {
       font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
       color: var(--slate-dark);
-      display: flex;
-      justify-content: center;
-      align-items: center;
     }
 
     
@@ -9409,6 +9402,11 @@ window.__onlineShop = {
       if (window.__onlineShop && window.__onlineShop.onLeave) {
         window.__onlineShop.onLeave();
       }
+      window.scrollTo(0, 0);
+      document.documentElement.style.height = '100%';
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.height = '100%';
+      document.body.style.overflow = 'hidden';
       shopContainer.style.display = 'none';
       bafsContainer.style.display = 'flex';
       document.title = 'BAFS Express | HKDSE BAFS 帳戶分類物流挑戰';
@@ -9421,6 +9419,10 @@ window.__onlineShop = {
       if (window.__bafsExpress && window.__bafsExpress.onLeave) {
         window.__bafsExpress.onLeave();
       }
+      document.documentElement.style.height = '';
+      document.documentElement.style.overflow = '';
+      document.body.style.height = '';
+      document.body.style.overflow = '';
       bafsContainer.style.display = 'none';
       shopContainer.style.display = 'flex';
       document.title = '温sir Online Shop｜DSE BAFS 創業大挑戰';
