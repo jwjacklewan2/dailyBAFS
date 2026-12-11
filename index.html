@@ -1155,6 +1155,7 @@ html, body {
       padding: 0;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      touch-action: manipulation;
     }
 
     #app-bafs-express {
@@ -9351,6 +9352,21 @@ window.__onlineShop = {
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
     }
+
+    // Prevent double-tap to zoom on iOS Safari / mobile browsers inside BAFS Express
+    let lastBafsTouchEnd = 0;
+    rootEl.addEventListener('touchend', function(e) {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      const now = Date.now();
+      if (now - lastBafsTouchEnd <= 350) {
+        e.preventDefault();
+      }
+      lastBafsTouchEnd = now;
+    }, { passive: false });
+
+    rootEl.addEventListener('dblclick', function(e) {
+      e.preventDefault();
+    });
 
     // Start original BGM on first interaction on Home screen (browser autoplay policy)
     document.addEventListener('pointerdown', function unlockInitialMenuBgm() {
